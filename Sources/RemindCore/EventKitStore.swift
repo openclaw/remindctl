@@ -116,7 +116,7 @@ public actor RemindersStore {
     reminder.calendar = calendar
     reminder.priority = draft.priority.eventKitValue
     if let dueDate = draft.dueDate {
-      reminder.dueDateComponents = calendarComponents(from: dueDate)
+      reminder.dueDateComponents = Self.calendarComponents(from: dueDate, calendar: self.calendar)
     }
     if let alarmDate = draft.alarmDate {
       reminder.addAlarm(EKAlarm(absoluteDate: alarmDate.date))
@@ -152,7 +152,7 @@ public actor RemindersStore {
     if let dueDateUpdate = update.dueDate {
       if let dueDate = dueDateUpdate {
         reminder.dueDateComponents = nil
-        reminder.dueDateComponents = calendarComponents(from: dueDate)
+        reminder.dueDateComponents = Self.calendarComponents(from: dueDate, calendar: calendar)
       } else {
         reminder.dueDateComponents = nil
       }
@@ -283,14 +283,17 @@ extension RemindersStore {
     }
   }
 
-  private func calendarComponents(from parsed: ParsedUserDate) -> DateComponents {
+  static func calendarComponents(from parsed: ParsedUserDate, calendar: Calendar) -> DateComponents {
+    // EventKit requires Gregorian fields and metadata, even for non-Gregorian system calendars.
+    var gregorian = Calendar(identifier: .gregorian)
+    gregorian.timeZone = calendar.timeZone
     let components: Set<Calendar.Component> =
       parsed.isDateOnly
       ? [.year, .month, .day]
       : [.year, .month, .day, .hour, .minute, .second]
-    var result = calendar.dateComponents(components, from: parsed.date)
-    result.calendar = calendar
-    result.timeZone = calendar.timeZone
+    var result = gregorian.dateComponents(components, from: parsed.date)
+    result.calendar = gregorian
+    result.timeZone = gregorian.timeZone
     return result
   }
 
