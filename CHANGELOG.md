@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix due-date add/edit crashes with ISO 8601 and other non-Gregorian system calendars while preserving all-day dates, times, and time zones. Thanks @atremar.
+- Update the documentation runtime to Node.js 26.14.0 and the development package manager to pnpm 12.26.0.
 - Update Commander to 0.3.1 for inherited command fields and consistent positional argument ordering.
 
 - Pin CI and local SwiftLint to checksum-verified 0.65.1 while keeping formatting on the selected Xcode toolchain.
