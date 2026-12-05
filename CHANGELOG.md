@@ -1,15 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.3.10 - 2026-12-05
+
+**Highlights:** Creating and editing due dates no longer crashes with ISO 8601 or other non-Gregorian system calendars.
 
 - Fix due-date add/edit crashes with ISO 8601 and other non-Gregorian system calendars while preserving all-day dates, times, and time zones. Thanks @atremar.
 - Update the documentation runtime to Node.js 26.14.0 and the development package manager to pnpm 12.26.0.
 - Update Commander to 0.3.1 for inherited command fields and consistent positional argument ordering.
-
 - Pin CI and local SwiftLint to checksum-verified 0.65.1 while keeping formatting on the selected Xcode toolchain.
-
 - Update the documentation runtime to Node.js 26.13.0 and the development package manager to pnpm 12.16.1.
-
 - Run main CodeQL analysis on the existing weekly schedule instead of every push, preserving PR scans and allowing scheduled scans to finish.
 
 ## 0.3.9 - 2026-10-20
