@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 0.3.10 - 2026-12-05
 
 **Highlights:** Creating and editing due dates no longer crashes with ISO 8601 or other non-Gregorian system calendars.
