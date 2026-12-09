@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Accept paired exact coordinates for location reminders, with an optional display label, to bypass imprecise landmark geocoding. Thanks @adambiggs. (#112, #114)
+
 ## 0.3.10 - 2026-12-05
 
 **Highlights:** Creating and editing due dates no longer crashes with ISO 8601 or other non-Gregorian system calendars.
