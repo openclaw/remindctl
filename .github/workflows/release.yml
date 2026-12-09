@@ -8,7 +8,7 @@ on:
       version:
         description: Version to validate
         required: true
-        default: '0.3.10'
+        default: '0.4.0'
         type: string
       dry_run:
         description: Build, sign, notarize and verify without publishing

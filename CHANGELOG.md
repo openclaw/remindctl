@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-09
+
+**Highlights:** Set precise location reminders with exact coordinates, bypassing ambiguous landmark geocoding.
 
 - Accept paired exact coordinates for location reminders, with an optional display label, to bypass imprecise landmark geocoding. Thanks @adambiggs. (#112, #114)
 
