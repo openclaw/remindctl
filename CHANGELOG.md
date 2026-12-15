@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Limit the CI documentation build checkout to its inputs, avoiding Swift source and release tooling in that job.
+
 ## 0.4.0 - 2026-12-09
 
 **Highlights:** Set precise location reminders with exact coordinates, bypassing ambiguous landmark geocoding.
