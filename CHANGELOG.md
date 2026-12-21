@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 - 2026-12-21
+
+**Highlights:** An empty list name or ID now stops the command before it can read or write the wrong list. Documentation builds include a Node.js security fix.
 
 - Reject empty list names and ID prefixes instead of silently using the default list or matching unrelated reminders.
-
+- Build documentation with Node.js 26.15.1 to fix CVE-2026-143945 in `JSON.parse`. Thanks @joshavant. (#128)
 - Limit the CI documentation build checkout to its inputs, avoiding Swift source and release tooling in that job.
+- Update pnpm to 12.30.1 and refresh the CodeQL and documentation actions. (#129)
 
 ## 0.4.0 - 2026-12-09
 
