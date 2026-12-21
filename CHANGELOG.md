@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 0.4.1 - 2026-12-21
 
 **Highlights:** An empty list name or ID now stops the command before it can read or write the wrong list. Documentation builds include a Node.js security fix.
