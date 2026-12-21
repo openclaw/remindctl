@@ -32,7 +32,7 @@ Use `remindctl` for Apple Reminders on macOS. It uses Apple's public EventKit AP
 
 - `remindctl` defaults to `show today`
 - `show` accepts filters: `today`, `tomorrow`, `week`, `overdue`, `upcoming`, `open`, `completed`, `all`, or a date string
-- `show --list <name>` limits a view to one list
+- Choose one list with `--list <name>` or `--list-id <prefix>`. Omit both for all lists when reading. Empty names and IDs are rejected.
 - `list` shows all lists with no arguments, or reminders in one or more named lists
 - `add` creates a reminder
 - `edit` updates a reminder by index or ID prefix
@@ -85,7 +85,7 @@ Important options:
 
 If no list is provided, `remindctl` uses the Reminders app's default list. Do not assume the default is a specific list name. If the system has no default reminder list, specify `--list`.
 
-Use `--location` whenever using `--radius` or `--leaving`; those flags are invalid on their own.
+Use `--radius` or `--leaving` with an address or paired `--latitude` and `--longitude`. Exact coordinates bypass geocoding and make `--location` an optional display label.
 
 ## Editing Reminders
 
@@ -136,7 +136,7 @@ Supported repeat values:
 - `remindctl list <name> --create` creates the list if missing
 - `remindctl list <name> --delete` deletes the list
 - `remindctl list <name> --rename <new-name>` renames the list
-- `remindctl list <name> --force` skips confirmation for destructive list deletion
+- `remindctl list <name> --delete --force` deletes the list without prompting
 - Create, delete, and rename accept one list name only
 
 ## Completion And Deletion

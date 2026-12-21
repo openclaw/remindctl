@@ -53,9 +53,8 @@ public enum ReminderFiltering {
     switch filter {
     case .today:
       return reminders.filter { reminder in
-        let isToday = reminder.dueDate.map { $0 >= startOfToday && $0 < startOfTomorrow } ?? false
-        let isOverdue = reminder.dueDate.map { $0 < startOfToday } ?? false
-        return !reminder.isCompleted && (isToday || isOverdue)
+        // Today includes overdue reminders.
+        !reminder.isCompleted && (reminder.dueDate.map { $0 < startOfTomorrow } ?? false)
       }
     case .tomorrow:
       return reminders.filter { reminder in

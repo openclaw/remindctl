@@ -19,38 +19,14 @@ public enum ListResolver {
   }
 
   public static func resolve(_ name: String, in lists: [ReminderList]) throws -> ReminderList {
-    let exactMatches = lists.filter { $0.title == name }
-    if exactMatches.count == 1, let match = exactMatches.first {
-      return match
-    }
-    if exactMatches.count > 1 {
-      throw RemindCoreError.ambiguousList(name, matches: exactMatches.map(summary))
-    }
-
+    if let exact = try unique(lists.filter { $0.title == name }, for: name) { return exact }
     let caseMatches = lists.filter { $0.title.compare(name, options: [.caseInsensitive]) == .orderedSame }
-    if caseMatches.count == 1, let match = caseMatches.first {
-      return match
-    }
-    if caseMatches.count > 1 {
-      throw RemindCoreError.ambiguousList(name, matches: caseMatches.map(summary))
-    }
-
+    if let match = try unique(caseMatches, for: name) { return match }
     let normalized = normalizedName(name)
-    guard !normalized.isEmpty else {
-      throw RemindCoreError.listNotFound(name)
-    }
-    let normalizedMatches = lists.filter {
-      let title = normalizedName($0.title)
-      return !title.isEmpty && title == normalized
-    }
-    if normalizedMatches.count == 1, let match = normalizedMatches.first {
-      return match
-    }
-    if normalizedMatches.count > 1 {
-      throw RemindCoreError.ambiguousList(name, matches: normalizedMatches.map(summary))
-    }
-
-    throw RemindCoreError.listNotFound(name)
+    guard !normalized.isEmpty,
+      let match = try unique(lists.filter { normalizedName($0.title) == normalized }, for: name)
+    else { throw RemindCoreError.listNotFound(name) }
+    return match
   }
 
   public static func resolveForRead(_ name: String, in lists: [ReminderList]) throws -> [ReminderList] {
@@ -63,14 +39,18 @@ public enum ListResolver {
   }
 
   public static func resolveID(_ id: String, in lists: [ReminderList]) throws -> ReminderList {
-    let matches = lists.filter { $0.id.lowercased().hasPrefix(id.lowercased()) }
-    if matches.count == 1, let match = matches.first {
-      return match
+    let prefix = id.lowercased()
+    guard !prefix.isEmpty,
+      let match = try unique(lists.filter { $0.id.lowercased().hasPrefix(prefix) }, for: id)
+    else { throw RemindCoreError.listNotFound(id) }
+    return match
+  }
+
+  private static func unique(_ matches: [ReminderList], for input: String) throws -> ReminderList? {
+    guard matches.count <= 1 else {
+      throw RemindCoreError.ambiguousList(input, matches: matches.map(summary))
     }
-    if matches.count > 1 {
-      throw RemindCoreError.ambiguousList(id, matches: matches.map(summary))
-    }
-    throw RemindCoreError.listNotFound(id)
+    return matches.first
   }
 
   private static func summary(_ list: ReminderList) -> String {

@@ -44,19 +44,18 @@ enum ExportCommand {
         "remindctl export --list-id 7A12 --json",
       ]
     ) { values, runtime in
+      let target = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
+      let mode = try outputMode(exportFormat: values.option("exportFormat"), runtimeFormat: runtime.outputFormat)
       let store = RemindersStore()
       try await store.requestAccess()
-      let target = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
       let reminders = try await store.reminders(matching: target)
-      let sorted = ReminderFiltering.sort(reminders)
-
-      switch try outputMode(exportFormat: values.option("exportFormat"), runtimeFormat: runtime.outputFormat) {
+      switch mode {
       case .json:
-        OutputRenderer.printJSON(sorted)
+        OutputRenderer.printJSON(ReminderFiltering.sort(reminders))
       case .csv:
-        printCSV(sorted)
+        printCSV(ReminderFiltering.sort(reminders))
       case .rendered(let format):
-        OutputRenderer.printReminders(sorted, format: format)
+        OutputRenderer.printReminders(reminders, format: format)
       }
     }
   }
@@ -80,20 +79,19 @@ enum ExportCommand {
   }
 
   private static func printCSV(_ reminders: [ReminderItem]) {
-    let rows = ReminderFiltering.sort(reminders).map { reminder in
-      [
+    let formatter = ISO8601DateFormatter()
+    Swift.print("id,title,list,completed,priority,dueDate,notes,url")
+    for reminder in reminders {
+      let row = [
         reminder.id,
         reminder.title,
         reminder.listName,
         reminder.isCompleted ? "1" : "0",
         reminder.priority.rawValue,
-        reminder.dueDate.map { ISO8601DateFormatter().string(from: $0) } ?? "",
+        reminder.dueDate.map { formatter.string(from: $0) } ?? "",
         reminder.notes ?? "",
         reminder.url?.absoluteString ?? "",
       ]
-    }
-    let header = ["id", "title", "list", "completed", "priority", "dueDate", "notes", "url"]
-    for row in [header] + rows {
       Swift.print(row.map(csvField).joined(separator: ","))
     }
   }

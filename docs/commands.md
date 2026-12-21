@@ -21,7 +21,7 @@ remindctl 2026-01-03
 
 `week` and `show week` include incomplete reminders due within the current calendar week, including its start but excluding the opening midnight of the next week.
 
-Limit a view to one list:
+Limit a view to one list with its name or ID. An empty name or ID is an error. Omit both options to include every list.
 
 ```bash
 remindctl show overdue --list Work

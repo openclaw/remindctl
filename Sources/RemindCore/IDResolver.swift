@@ -9,7 +9,7 @@ public enum IDResolver {
     numericFrom numericReminders: [ReminderItem]? = nil
   ) throws -> [ReminderItem] {
     let sorted = ReminderFiltering.sort(reminders)
-    let numericSorted = ReminderFiltering.sort(numericReminders ?? reminders)
+    let numericSorted = numericReminders.map(ReminderFiltering.sort) ?? sorted
     var resolved: [ReminderItem] = []
     var seen: Set<String> = []
     func appendUnique(_ item: ReminderItem) {
@@ -29,8 +29,9 @@ public enum IDResolver {
         throw RemindCoreError.invalidIdentifier(trimmed)
       }
 
-      let matches = sorted.filter { $0.id.lowercased().hasPrefix(trimmed.lowercased()) }
-      if matches.isEmpty {
+      let prefix = trimmed.lowercased()
+      let matches = sorted.filter { $0.id.lowercased().hasPrefix(prefix) }
+      guard let match = matches.first else {
         if numericIndex != nil {
           throw RemindCoreError.invalidIdentifier(trimmed)
         }
@@ -39,9 +40,7 @@ public enum IDResolver {
       if matches.count > 1 {
         throw RemindCoreError.ambiguousIdentifier(trimmed, matches: matches.map { $0.id })
       }
-      if let match = matches.first {
-        appendUnique(match)
-      }
+      appendUnique(match)
     }
     return resolved
   }

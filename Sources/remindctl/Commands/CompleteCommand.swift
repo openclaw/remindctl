@@ -24,16 +24,8 @@ enum CompleteCommand {
         "remindctl complete 4A83",
       ]
     ) { values, runtime in
-      let inputs = values.positional
-      guard !inputs.isEmpty else {
-        throw ParsedValuesError.missingArgument("ids")
-      }
-
       let store = RemindersStore()
-      try await store.requestAccess()
-      let reminders = try await store.reminders(in: nil)
-      let resolved = try CommandHelpers.resolveShowIdentifiers(inputs, from: reminders)
-
+      let resolved = try await store.resolveInputs(values.positional)
       if values.flag("dryRun") {
         OutputRenderer.printReminders(resolved, format: runtime.outputFormat)
         return

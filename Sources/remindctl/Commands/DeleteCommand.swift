@@ -25,16 +25,8 @@ enum DeleteCommand {
         "remindctl delete 1 2 3 --force",
       ]
     ) { values, runtime in
-      let inputs = values.positional
-      guard !inputs.isEmpty else {
-        throw ParsedValuesError.missingArgument("ids")
-      }
-
       let store = RemindersStore()
-      try await store.requestAccess()
-      let reminders = try await store.reminders(in: nil)
-      let resolved = try CommandHelpers.resolveShowIdentifiers(inputs, from: reminders)
-
+      let resolved = try await store.resolveInputs(values.positional)
       if values.flag("dryRun") {
         OutputRenderer.printReminders(resolved, format: runtime.outputFormat)
         return
@@ -42,7 +34,7 @@ enum DeleteCommand {
 
       if !values.flag("force") && !runtime.noInput && Console.isTTY {
         let prompt = "Delete \(resolved.count) reminder(s)?"
-        if !Console.confirm(prompt, defaultValue: false) {
+        if !Console.confirm(prompt) {
           return
         }
       }

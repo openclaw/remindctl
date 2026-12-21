@@ -141,7 +141,7 @@ remindctl list OldList --delete --force
 Mutating list operations accept one list name. Read-only list views can accept multiple names.
 List names resolve by exact match, case-insensitive match, then a normalized match that ignores emoji and punctuation. If a name is ambiguous, use `--list-id`.
 
-Exact list targeting:
+Empty list names and IDs are rejected. This prevents an unset shell variable from silently selecting the default list or including every list.
 
 ```bash
 remindctl list --list-id 7A12

@@ -3,6 +3,13 @@ import Testing
 @testable import RemindCore
 
 struct ListResolverTests {
+  @Test("An empty ID never identifies a list, even if only one exists")
+  func emptyListID() {
+    #expect(throws: RemindCoreError.listNotFound("")) {
+      try ListResolver.resolveID("", in: [ReminderList(id: "ABCD", title: "Synthetic")])
+    }
+  }
+
   @Test("List resolver matches exact, case-insensitive, normalized names, and ID prefixes")
   func resolvesListTargets() throws {
     let lists = [

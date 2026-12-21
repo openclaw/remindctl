@@ -4,10 +4,12 @@ import RemindCore
 
 enum ListCommand {
   enum Action: Equatable {
-    case show
-    case create
-    case delete
-    case rename(String)
+    case lists
+    case show(ReminderListTarget)
+    case multiple([String])
+    case create(String)
+    case delete(ReminderListTarget)
+    case rename(ReminderListTarget, String)
   }
 
   static var spec: CommandSpec {
@@ -58,119 +60,83 @@ enum ListCommand {
         create: values.flag("create"),
         delete: values.flag("delete"),
         renameTo: values.option("rename"))
-      let force = values.flag("force")
 
       let store = RemindersStore()
       try await store.requestAccess()
-
-      if !names.isEmpty || listID != nil {
-        let isMutation = action != .show
-        if shouldReadMultipleLists(names: names, listID: listID, isMutation: isMutation) {
-          let reminders = try await reminders(in: names, store: store)
-          OutputRenderer.printReminders(reminders, format: runtime.outputFormat)
+      let format = runtime.outputFormat
+      switch action {
+      case .lists:
+        let lists = await store.lists()
+        let reminders = try await store.reminders()
+        OutputRenderer.printLists(summaries(for: lists, reminders: reminders), format: format)
+      case .multiple(let names):
+        let items = try await reminders(in: names, store: store)
+        OutputRenderer.printReminders(items, format: format)
+      case .show(let target):
+        OutputRenderer.printReminders(try await store.reminders(matching: target), format: format)
+      case .delete(let target):
+        let title = try await store.resolveList(target).title
+        if !values.flag("force") && !runtime.noInput && Console.isTTY && !Console.confirm("Delete list \"\(title)\"?") {
           return
         }
-
-        let name = names.first
-        let target = try CommandHelpers.listTarget(name: name, id: listID)
-        if action == .delete {
-          guard let target else {
-            throw ParsedValuesError.missingArgument("name")
-          }
-          let title = try await store.resolveList(target).title
-          if !force && !runtime.noInput && Console.isTTY {
-            if !Console.confirm("Delete list \"\(title)\"?", defaultValue: false) {
-              return
-            }
-          }
-          try await store.deleteList(target: target)
-          if runtime.outputFormat == .standard {
-            Swift.print("Deleted list \"\(title)\"")
-          }
-          return
+        try await store.deleteList(target: target)
+        if format == .standard { Swift.print("Deleted list \"\(title)\"") }
+      case .rename(let target, let newName):
+        let title = try await store.resolveList(target).title
+        try await store.renameList(target: target, newName: newName)
+        if format == .standard { Swift.print("Renamed list \"\(title)\" -> \"\(newName)\"") }
+      case .create(let name):
+        let existing = try existingListForCreate(name: name, lists: await store.lists())
+        let list: ReminderList
+        if let existing {
+          list = existing
+          if format == .standard { Swift.print("List \"\(list.title)\" already exists") }
+        } else {
+          list = try await store.createList(name: name)
+          if format == .standard { Swift.print("Created list \"\(list.title)\"") }
         }
-
-        if case .rename(let renameTo) = action {
-          guard let target else {
-            throw ParsedValuesError.missingArgument("name")
-          }
-          let oldTitle = try await store.resolveList(target).title
-          try await store.renameList(target: target, newName: renameTo)
-          if runtime.outputFormat == .standard {
-            Swift.print("Renamed list \"\(oldTitle)\" -> \"\(renameTo)\"")
-          }
-          return
+        if format == .json {
+          let items = existing == nil ? [] : try await store.reminders(matching: .id(list.id))
+          OutputRenderer.printLists(summaries(for: [list], reminders: items), format: format)
         }
-
-        if action == .create {
-          guard let name else {
-            throw ParsedValuesError.missingArgument("name")
-          }
-          let existing = try existingListForCreate(name: name, lists: await store.lists())
-          let list: ReminderList
-          let created: Bool
-          if let existing {
-            list = existing
-            created = false
-          } else {
-            list = try await store.createList(name: name)
-            created = true
-          }
-          if runtime.outputFormat == .json {
-            let reminders = created ? [] : try await store.reminders(matching: .id(list.id))
-            OutputRenderer.printLists(
-              summaries(for: [list], reminders: reminders),
-              format: runtime.outputFormat
-            )
-          } else if runtime.outputFormat == .standard {
-            if created {
-              Swift.print("Created list \"\(list.title)\"")
-            } else {
-              Swift.print("List \"\(list.title)\" already exists")
-            }
-          }
-          return
-        }
-
-        let reminders =
-          if let target {
-            try await store.reminders(matching: target)
-          } else {
-            try await reminders(in: names, store: store)
-          }
-        OutputRenderer.printReminders(reminders, format: runtime.outputFormat)
-        return
       }
-
-      let lists = await store.lists()
-      let reminders = try await store.reminders(in: nil)
-
-      OutputRenderer.printLists(summaries(for: lists, reminders: reminders), format: runtime.outputFormat)
     }
   }
 
   static func action(
     names: [String], listID: String?, create: Bool, delete: Bool, renameTo: String?
   ) throws -> Action {
-    var actions: [Action] = []
-    if create { actions.append(.create) }
-    if delete { actions.append(.delete) }
-    if let renameTo { actions.append(.rename(renameTo)) }
-    guard actions.count <= 1 else {
+    let mutations = [create, delete, renameTo != nil].filter { $0 }.count
+    guard mutations <= 1 else {
       throw RemindCoreError.operationFailed("Use only one of --create, --delete, or --rename")
     }
-    guard let action = actions.first else { return .show }
-    guard !names.isEmpty || listID != nil else {
+    guard !names.contains("") else { throw RemindCoreError.operationFailed("List name cannot be empty") }
+    if names.count > 1 {
+      guard mutations == 0 else {
+        throw RemindCoreError.operationFailed("Only one list name can be used with create, delete, or rename")
+      }
+      guard listID == nil else {
+        throw RemindCoreError.operationFailed("Use either --list or --list-id, not both")
+      }
+      return .multiple(names)
+    }
+    if create {
+      guard listID == nil else {
+        throw RemindCoreError.operationFailed("Use a list name, not --list-id, with --create")
+      }
+      guard let name = names.first else { throw ParsedValuesError.missingArgument("name") }
+      return .create(name)
+    }
+    guard let target = try CommandHelpers.listTarget(name: names.first, id: listID) else {
+      if mutations == 0 { return .lists }
       throw ParsedValuesError.missingArgument("name")
     }
-    if !names.isEmpty {
-      _ = try singleListName(names, forMutation: true)
+    if delete { return .delete(target) }
+    if let renameTo {
+      guard !renameTo.isEmpty else { throw RemindCoreError.operationFailed("List name cannot be empty") }
+      return .rename(target, renameTo)
     }
-    if action == .create && listID != nil {
-      throw RemindCoreError.operationFailed("Use a list name, not --list-id, with --create")
-    }
-    _ = try CommandHelpers.listTarget(name: names.first, id: listID)
-    return action
+    return .show(target)
   }
 
   static func summaries(
@@ -201,26 +167,9 @@ enum ListCommand {
   static func existingListForCreate(name: String, lists: [ReminderList]) throws -> ReminderList? {
     do {
       return try ListResolver.resolve(name, in: lists)
-    } catch let error as RemindCoreError {
-      guard case .listNotFound = error else {
-        throw error
-      }
+    } catch RemindCoreError.listNotFound {
       return nil
     }
-  }
-
-  static func singleListName(_ names: [String], forMutation: Bool) throws -> String {
-    guard let name = names.first else {
-      throw ParsedValuesError.missingArgument("name")
-    }
-    if forMutation && names.count > 1 {
-      throw RemindCoreError.operationFailed("Only one list name can be used with create, delete, or rename")
-    }
-    return name
-  }
-
-  static func shouldReadMultipleLists(names: [String], listID: String?, isMutation: Bool) -> Bool {
-    listID == nil && !isMutation && names.count > 1
   }
 
   private static func reminders(in names: [String], store: RemindersStore) async throws -> [ReminderItem] {

@@ -2,31 +2,21 @@ import Commander
 import RemindCore
 
 struct RuntimeOptions: Sendable {
-  let jsonOutput: Bool
-  let plainOutput: Bool
-  let quiet: Bool
-  let noColor: Bool
   let noInput: Bool
-  let format: String?
+  let outputFormat: OutputFormat
 
-  init(parsedValues: ParsedValues) {
-    self.jsonOutput = parsedValues.flags.contains("jsonOutput")
-    self.plainOutput = parsedValues.flags.contains("plainOutput")
-    self.quiet = parsedValues.flags.contains("quiet")
-    self.noColor = parsedValues.flags.contains("noColor")
-    self.noInput = parsedValues.flags.contains("noInput")
-    self.format = parsedValues.options["format"]?.last?.lowercased()
-  }
-
-  var outputFormat: OutputFormat {
-    if jsonOutput { return .json }
-    if plainOutput { return .plain }
-    if quiet { return .quiet }
-    return (try? Self.outputFormat(named: format)) ?? .standard
-  }
-
-  func validate() throws {
-    _ = try Self.outputFormat(named: format)
+  init(parsedValues: ParsedValues) throws {
+    noInput = parsedValues.flag("noInput")
+    let format = try Self.outputFormat(named: parsedValues.option("format")?.lowercased())
+    if parsedValues.flag("jsonOutput") {
+      outputFormat = .json
+    } else if parsedValues.flag("plainOutput") {
+      outputFormat = .plain
+    } else if parsedValues.flag("quiet") {
+      outputFormat = .quiet
+    } else {
+      outputFormat = format
+    }
   }
 
   static func outputFormat(named format: String?) throws -> OutputFormat {
