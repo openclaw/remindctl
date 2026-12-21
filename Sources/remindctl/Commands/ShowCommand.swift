@@ -17,20 +17,7 @@ enum ShowCommand {
               isOptional: true
             )
           ],
-          options: [
-            .make(
-              label: "list",
-              names: [.short("l"), .long("list")],
-              help: "Limit to a specific list",
-              parsing: .singleValue
-            ),
-            .make(
-              label: "listID",
-              names: [.long("list-id")],
-              help: "Limit to a list by ID or ID prefix",
-              parsing: .singleValue
-            ),
-          ]
+          options: CommandSignatures.listFilters
         )
       ),
       usageExamples: [

@@ -15,15 +15,7 @@ enum AuthorizeCommand {
         "remindctl authorize --quiet",
       ]
     ) { _, runtime in
-      let store = RemindersStore()
-      let current = RemindersStore.authorizationStatus()
-      let status: RemindersAuthorizationStatus
-      if current == .notDetermined {
-        status = try await store.requestAuthorization()
-      } else {
-        status = current
-      }
-
+      let status = try await RemindersStore().requestAuthorization()
       OutputRenderer.printAuthorizationStatus(status, format: runtime.outputFormat)
 
       switch status {

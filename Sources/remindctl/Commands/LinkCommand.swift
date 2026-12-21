@@ -33,47 +33,34 @@ enum LinkCommand {
         "remindctl link --list-id 7A12",
       ]
     ) { values, runtime in
-      let result = try await resolve(values: values)
-      print(result, format: runtime.outputFormat)
+      let target = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
+      let result = try await resolve(id: values.argument(0), target: target)
+      if runtime.outputFormat == .json {
+        OutputRenderer.printJSON(result)
+      } else {
+        Swift.print(result.url)
+      }
     }
   }
 
-  static func resolve(values: ParsedValues) async throws -> LinkResult {
+  static func resolve(id: String?, target: ReminderListTarget?) async throws -> LinkResult {
     let store = RemindersStore()
-    try await store.requestAccess()
-
-    if let target = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID")) {
-      if values.argument(0) != nil {
+    if let target {
+      guard id == nil else {
         throw RemindCoreError.operationFailed("Use a reminder id or list target, not both")
       }
+      try await store.requestAccess()
       let list = try await store.resolveList(target)
       return LinkResult(
         kind: "list", id: list.id, title: list.title, url: ReminderLinks.listURL(id: list.id).absoluteString)
     }
 
-    guard let input = values.argument(0) else {
-      throw ParsedValuesError.missingArgument("id")
-    }
-    let reminders = try await store.reminders(in: nil)
-    guard let reminder = try CommandHelpers.resolveShowIdentifiers([input], from: reminders).first else {
-      throw RemindCoreError.reminderNotFound(input)
-    }
+    let reminder = try await store.resolveInput(id)
     return LinkResult(
       kind: "reminder",
       id: reminder.id,
       title: reminder.title,
       url: ReminderLinks.reminderURL(id: reminder.id).absoluteString
     )
-  }
-
-  static func print(_ result: LinkResult, format: OutputFormat) {
-    switch format {
-    case .json:
-      OutputRenderer.printJSON(result)
-    case .plain, .quiet:
-      Swift.print(result.url)
-    case .standard, .table:
-      Swift.print(result.url)
-    }
   }
 }

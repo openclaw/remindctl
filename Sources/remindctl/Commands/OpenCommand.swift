@@ -42,12 +42,8 @@ enum OpenCommand {
       ]
     ) { values, runtime in
       let listTarget = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
-      if shouldShowOpenReminders(
-        id: values.argument(0),
-        listName: values.option("list"),
-        listID: values.option("listID"),
-        app: values.flag("app")
-      ) {
+      let id = values.argument(0)
+      if shouldShowOpenReminders(id: id, app: values.flag("app")) {
         let store = RemindersStore()
         try await store.requestAccess()
         let reminders = try await store.reminders(matching: listTarget)
@@ -56,10 +52,10 @@ enum OpenCommand {
       }
 
       let url: URL
-      if values.flag("app"), values.argument(0) == nil, listTarget == nil {
+      if id == nil, listTarget == nil {
         url = URL(string: "x-apple-reminderkit://")!
       } else {
-        let result = try await LinkCommand.resolve(values: values)
+        let result = try await LinkCommand.resolve(id: id, target: listTarget)
         guard let parsed = URL(string: result.url) else {
           throw RemindCoreError.operationFailed("Invalid Reminders URL")
         }
@@ -76,7 +72,7 @@ enum OpenCommand {
     }
   }
 
-  static func shouldShowOpenReminders(id: String?, listName _: String?, listID _: String?, app: Bool) -> Bool {
+  static func shouldShowOpenReminders(id: String?, app: Bool) -> Bool {
     id == nil && !app
   }
 }

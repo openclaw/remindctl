@@ -34,19 +34,7 @@ enum EditCommand {
               help: "Set URL (stored in EventKit and shown in Reminders notes)",
               parsing: .singleValue
             ),
-            .make(
-              label: "repeat",
-              names: [.short("r"), .long("repeat")],
-              help: "daily|weekly|biweekly|monthly|yearly|every N days/weeks/months/years",
-              parsing: .singleValue
-            ),
-            .make(
-              label: "priority",
-              names: [.short("p"), .long("priority")],
-              help: "none|low|medium|high",
-              parsing: .singleValue
-            ),
-          ],
+          ] + CommandSignatures.repeatAndPriority,
           flags: [
             .make(label: "clearDue", names: [.long("clear-due")], help: "Clear due date"),
             .make(label: "clearAlarm", names: [.long("clear-alarm")], help: "Clear alarm"),
@@ -68,36 +56,22 @@ enum EditCommand {
         "remindctl edit 4A83 --clear-url",
       ]
     ) { values, runtime in
-      guard let input = values.argument(0) else {
-        throw ParsedValuesError.missingArgument("id")
-      }
-
+      let targetList = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
       let store = RemindersStore()
-      try await store.requestAccess()
-      let reminders = try await store.reminders(in: nil)
-      let resolved = try CommandHelpers.resolveShowIdentifiers([input], from: reminders)
-      guard let reminder = resolved.first else {
-        throw RemindCoreError.reminderNotFound(input)
-      }
-
+      let reminder = try await store.resolveInput(values.argument(0))
       let title = values.option("title")
-      let listName = values.option("list")
-      let listID = values.option("listID")
       let notes = values.option("notes")
-      let alarmValue = values.option("alarm")
-      let repeatValue = values.option("repeat")
-
       let urlUpdate = try parsedURLUpdate(urlValue: values.option("url"), clearURL: values.flag("clearUrl"))
 
       let dateUpdates = try parsedDateUpdates(
         dueValue: values.option("due"),
         clearDue: values.flag("clearDue"),
-        alarmValue: alarmValue,
+        alarmValue: values.option("alarm"),
         clearAlarm: values.flag("clearAlarm")
       )
 
       var recurrenceUpdate: RecurrenceRule??
-      if let repeatValue {
+      if let repeatValue = values.option("repeat") {
         recurrenceUpdate = try CommandHelpers.parseRecurrence(repeatValue)
       }
       if values.flag("noRepeat") {
@@ -107,19 +81,13 @@ enum EditCommand {
         recurrenceUpdate = .some(nil)
       }
 
-      var priority: ReminderPriority?
-      if let priorityValue = values.option("priority") {
-        priority = try CommandHelpers.parsePriority(priorityValue)
-      }
-
+      let priority = try values.option("priority").map(CommandHelpers.parsePriority)
       let completeFlag = values.flag("complete")
       let incompleteFlag = values.flag("incomplete")
       if completeFlag && incompleteFlag {
         throw RemindCoreError.operationFailed("Use either --complete or --incomplete, not both")
       }
       let isCompleted: Bool? = completeFlag ? true : (incompleteFlag ? false : nil)
-
-      let targetList = try CommandHelpers.listTarget(name: listName, id: listID)
 
       let hasChanges =
         title != nil || targetList != nil || notes != nil || urlUpdate != nil || dateUpdates.dueDate != nil
@@ -173,22 +141,13 @@ enum EditCommand {
       throw RemindCoreError.operationFailed("Use either --alarm or --clear-alarm, not both")
     }
 
-    let dueDate: ParsedUserDate?? =
-      if let dueValue {
-        try CommandHelpers.parseDueDate(dueValue)
-      } else if clearDue {
-        .some(nil)
-      } else {
-        nil
-      }
-    let alarmDate: ParsedUserDate?? =
-      if let alarmValue {
-        try CommandHelpers.parseDueDate(alarmValue)
-      } else if clearAlarm {
-        .some(nil)
-      } else {
-        nil
-      }
-    return DateUpdates(dueDate: dueDate, alarmDate: alarmDate)
+    func update(_ value: String?, clear: Bool) throws -> ParsedUserDate?? {
+      if let value { return try CommandHelpers.parseDueDate(value) }
+      return clear ? .some(nil) : nil
+    }
+    return try DateUpdates(
+      dueDate: update(dueValue, clear: clearDue),
+      alarmDate: update(alarmValue, clear: clearAlarm)
+    )
   }
 }

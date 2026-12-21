@@ -15,14 +15,10 @@ struct HelpPrinter {
   }
 
   static func renderRoot(version: String, rootName: String, commands: [CommandSpec]) -> [String] {
-    var lines: [String] = []
-    lines.append("\(rootName) \(version)")
-    lines.append("Manage Apple Reminders from the terminal")
-    lines.append("")
-    lines.append("Usage:")
-    lines.append("  \(rootName) [command] [options]")
-    lines.append("")
-    lines.append("Commands:")
+    var lines = [
+      "\(rootName) \(version)", "Manage Apple Reminders from the terminal", "",
+      "Usage:", "  \(rootName) [command] [options]", "", "Commands:",
+    ]
     for command in commands {
       lines.append("  \(command.name)\t\(command.abstract)")
     }
@@ -92,13 +88,9 @@ struct HelpPrinter {
   private static func formatNames(_ names: [CommanderName], expectsValue: Bool) -> String {
     let parts = names.map { name -> String in
       switch name {
-      case .short(let char):
+      case .short(let char), .aliasShort(let char):
         return "-\(char)"
-      case .long(let value):
-        return "--\(value)"
-      case .aliasShort(let char):
-        return "-\(char)"
-      case .aliasLong(let value):
+      case .long(let value), .aliasLong(let value):
         return "--\(value)"
       }
     }

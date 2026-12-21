@@ -243,8 +243,9 @@ extension RemindersStore {
   }
 
   private func calendar(matching target: ReminderListTarget) throws -> EKCalendar {
-    let resolved = try resolvedList(matching: target)
     let calendars = eventStore.calendars(for: .reminder)
+    let lists = calendars.map { ReminderList(id: $0.calendarIdentifier, title: $0.title) }
+    let resolved = try resolvedList(matching: target, in: lists)
     guard let calendar = calendars.first(where: { $0.calendarIdentifier == resolved.id }) else {
       throw RemindCoreError.listNotFound(resolved.id)
     }
@@ -267,11 +268,6 @@ extension RemindersStore {
       let resolved = try resolvedList(matching: target, in: lists)
       return calendars.filter { $0.calendarIdentifier == resolved.id }
     }
-  }
-
-  private func resolvedList(matching target: ReminderListTarget) throws -> ReminderList {
-    let lists = eventStore.calendars(for: .reminder).map { ReminderList(id: $0.calendarIdentifier, title: $0.title) }
-    return try resolvedList(matching: target, in: lists)
   }
 
   private func resolvedList(matching target: ReminderListTarget, in lists: [ReminderList]) throws -> ReminderList {
@@ -307,7 +303,7 @@ extension RemindersStore {
     }
     guard let rule else { return }
     reminder.addRecurrenceRule(
-      EKRecurrenceRule(recurrenceWith: rule.eventKitFrequency, interval: rule.interval, end: nil))
+      EKRecurrenceRule(recurrenceWith: rule.frequency.eventKitFrequency, interval: rule.interval, end: nil))
   }
 
 }
@@ -339,11 +335,5 @@ extension RecurrenceFrequency {
     case .yearly:
       return .yearly
     }
-  }
-}
-
-extension RecurrenceRule {
-  fileprivate var eventKitFrequency: EKRecurrenceFrequency {
-    frequency.eventKitFrequency
   }
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reject empty list names and ID prefixes instead of silently using the default list or matching unrelated reminders.
+
 - Limit the CI documentation build checkout to its inputs, avoiding Swift source and release tooling in that job.
 
 ## 0.4.0 - 2026-12-09

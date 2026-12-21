@@ -55,19 +55,16 @@ enum CommandHelpers {
     }
   }
 
-  static func resolveShowIdentifiers(_ inputs: [String], from reminders: [ReminderItem]) throws -> [ReminderItem] {
-    let defaultShowReminders = ReminderFiltering.apply(reminders, filter: .today)
-    return try IDResolver.resolve(inputs, from: reminders, numericFrom: defaultShowReminders)
-  }
-
   static func listTarget(name: String?, id: String?) throws -> ReminderListTarget? {
-    if let name, let id, !name.isEmpty, !id.isEmpty {
+    if name != nil && id != nil {
       throw RemindCoreError.operationFailed("Use either --list or --list-id, not both")
     }
-    if let id, !id.isEmpty {
+    if let id {
+      guard !id.isEmpty else { throw RemindCoreError.operationFailed("List ID cannot be empty") }
       return .id(id)
     }
-    if let name, !name.isEmpty {
+    if let name {
+      guard !name.isEmpty else { throw RemindCoreError.operationFailed("List name cannot be empty") }
       return .name(name)
     }
     return nil
@@ -113,5 +110,22 @@ enum CommandHelpers {
       (use daily|weekly|biweekly|monthly|yearly or "every N days/weeks/months/years")
       """
     )
+  }
+}
+
+extension RemindersStore {
+  func resolveInputs(_ inputs: [String]) async throws -> [ReminderItem] {
+    guard !inputs.isEmpty else { throw ParsedValuesError.missingArgument("ids") }
+    try await requestAccess()
+    let all = try await reminders()
+    return try IDResolver.resolve(inputs, from: all, numericFrom: ReminderFiltering.apply(all, filter: .today))
+  }
+
+  func resolveInput(_ input: String?) async throws -> ReminderItem {
+    guard let input else { throw ParsedValuesError.missingArgument("id") }
+    guard let reminder = try await resolveInputs([input]).first else {
+      throw RemindCoreError.reminderNotFound(input)
+    }
+    return reminder
   }
 }

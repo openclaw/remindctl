@@ -79,8 +79,12 @@ struct AsyncTimeoutTests {
     ) { completion in
       let claim = completion.claim()
       Task {
-        try await Task.sleep(for: .milliseconds(50))
-        claim?.resume(returning: "converted")
+        do {
+          try await Task.sleep(for: .milliseconds(50))
+          claim?.resume(returning: "converted")
+        } catch {
+          claim?.resume(throwing: error)
+        }
       }
       return { cancelled.raise() }
     }

@@ -56,19 +56,7 @@ enum AddCommand {
               help: "URL (stored in EventKit and shown in Reminders notes)",
               parsing: .singleValue
             ),
-            .make(
-              label: "repeat",
-              names: [.short("r"), .long("repeat")],
-              help: "daily|weekly|biweekly|monthly|yearly|every N days/weeks/months/years",
-              parsing: .singleValue
-            ),
-            .make(
-              label: "priority",
-              names: [.short("p"), .long("priority")],
-              help: "none|low|medium|high",
-              parsing: .singleValue
-            ),
-          ],
+          ] + CommandSignatures.repeatAndPriority,
           flags: [
             .make(label: "leaving", names: [.long("leaving")], help: "Trigger when leaving location")
           ]
@@ -104,34 +92,26 @@ enum AddCommand {
         throw RemindCoreError.operationFailed("Missing title.")
       }
 
-      let listName = values.option("list")
-      let listID = values.option("listID")
+      let explicitTarget = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
       let notes = values.option("notes")
       let url = try values.option("url").map(CommandHelpers.parseURL)
-      let dueValue = values.option("due")
-      let alarmValue = values.option("alarm")
-      let locationValue = values.option("location")
-      let radiusValue = values.option("radius")
-      let repeatValue = values.option("repeat")
-      let priorityValue = values.option("priority")
-
-      let dueDate = try dueValue.map(CommandHelpers.parseDueDate)
-      let alarmDate = try alarmValue.map(CommandHelpers.parseDueDate)
+      let dueDate = try values.option("due").map(CommandHelpers.parseDueDate)
+      let alarmDate = try values.option("alarm").map(CommandHelpers.parseDueDate)
       let locationTrigger = try makeLocationTrigger(
-        location: locationValue,
-        radius: radiusValue,
+        location: values.option("location"),
+        radius: values.option("radius"),
         leaving: values.flag("leaving"),
         latitude: values.option("latitude"),
         longitude: values.option("longitude")
       )
-      let recurrenceRule = try repeatValue.map(CommandHelpers.parseRecurrence)
-      let priority = try priorityValue.map(CommandHelpers.parsePriority) ?? .none
+      let recurrenceRule = try values.option("repeat").map(CommandHelpers.parseRecurrence)
+      let priority = try values.option("priority").map(CommandHelpers.parsePriority) ?? .none
 
       let store = RemindersStore()
       try await store.requestAccess()
 
       let targetList: ReminderListTarget?
-      if let explicitTarget = try CommandHelpers.listTarget(name: listName, id: listID) {
+      if let explicitTarget {
         targetList = explicitTarget
       } else {
         targetList = await store.defaultList().map { .id($0.id) }

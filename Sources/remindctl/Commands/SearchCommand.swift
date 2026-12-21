@@ -13,20 +13,7 @@ enum SearchCommand {
           arguments: [
             .make(label: "query", help: "Search text", isOptional: false)
           ],
-          options: [
-            .make(
-              label: "list",
-              names: [.short("l"), .long("list")],
-              help: "Limit to a specific list",
-              parsing: .singleValue
-            ),
-            .make(
-              label: "listID",
-              names: [.long("list-id")],
-              help: "Limit to a list by ID or ID prefix",
-              parsing: .singleValue
-            ),
-          ],
+          options: CommandSignatures.listFilters,
           flags: [
             .make(label: "completed", names: [.long("completed")], help: "Include completed reminders")
           ]
@@ -42,9 +29,9 @@ enum SearchCommand {
         throw ParsedValuesError.missingArgument("query")
       }
 
+      let listTarget = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
       let store = RemindersStore()
       try await store.requestAccess()
-      let listTarget = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
       let reminders = try await store.reminders(matching: listTarget)
       let includeCompleted = values.flag("completed")
       let matches = reminders.filter { reminder in

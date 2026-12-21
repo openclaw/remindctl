@@ -6,32 +6,11 @@ import Testing
 struct HelpPrinterTests {
   @Test("Root help includes commands")
   func rootHelp() {
-    let specs = [
-      ShowCommand.spec,
-      ListCommand.spec,
-      SearchCommand.spec,
-      InfoCommand.spec,
-      AddCommand.spec,
-      StatusCommand.spec,
-      AuthorizeCommand.spec,
-      DoctorCommand.spec,
-      ExportCommand.spec,
-      LinkCommand.spec,
-      OpenCommand.spec,
-      CompletionCommand.spec,
-    ]
+    let specs = CommandRouter.commandSpecs
     let lines = HelpPrinter.renderRoot(version: "0.0.0", rootName: "remindctl", commands: specs)
-    let joined = lines.joined(separator: "\n")
-    #expect(joined.contains("show"))
-    #expect(joined.contains("list"))
-    #expect(joined.contains("search"))
-    #expect(joined.contains("info"))
-    #expect(joined.contains("add"))
-    #expect(joined.contains("status"))
-    #expect(joined.contains("authorize"))
-    #expect(joined.contains("doctor"))
-    #expect(joined.contains("export"))
-    #expect(joined.contains("completion"))
+    for spec in specs {
+      #expect(lines.contains("  \(spec.name)\t\(spec.abstract)"))
+    }
   }
 
   @Test("Add and edit help include alarm, location, repeat, and URL options")
