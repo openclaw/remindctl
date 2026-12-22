@@ -18,7 +18,7 @@ public enum RemindersAuthorizationStatus: String, Codable, Sendable, Equatable {
       self = .denied
     case .writeOnly:
       self = .writeOnly
-    case .fullAccess, .authorized:
+    case .fullAccess:
       self = .fullAccess
     @unknown default:
       self = .denied

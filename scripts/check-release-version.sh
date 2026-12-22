@@ -18,4 +18,6 @@ assert f'static let current = "{version}"' in Path('Sources/remindctl/Version.sw
 plist = plistlib.loads(Path('Sources/remindctl/Resources/Info.plist').read_bytes())
 assert plist['CFBundleIdentifier'] == 'com.steipete.remindctl'
 assert plist['CFBundleShortVersionString'] == version
+purpose = plist.get('NSRemindersFullAccessUsageDescription')
+assert isinstance(purpose, str) and purpose.strip(), 'Missing Reminders full access usage description'
 CHECK

@@ -34,6 +34,7 @@ Run on a local GUI session (not SSH-only) so the Reminders permission prompt can
 ## Release gate
 - `make check` must pass strict SwiftLint, tests, and the 90% RemindCore coverage gate.
 - `make docs-site` must build without broken internal links.
+- At 375px and 1024px in light and dark mode, check that the homepage shows the full Homebrew command and Copy button without horizontal scrolling. Copy should return the command on one line.
 - `make release-harness` must prove signature, notarization, per-slice plist, source/tag and token-isolation checks with credential-free fixtures.
 - `make release-check TAG=vX.Y.Z` must pass before pushing an authorized release tag.
 - Run the default no-publish dispatch on protected main; require exact-source push CI, signing/notarization, and native arm64/Intel verification to pass.
