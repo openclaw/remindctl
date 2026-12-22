@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.4.2 - 2026-12-22
 
-- Reject blank reminder titles in `add` and `edit`, and report invalid edits before requesting Reminders access.
+**Highlights:** The binary now includes the text explaining why remindctl needs full Reminders access on macOS 14 and later. Invalid edits and blank titles are rejected before remindctl reads reminders or asks for access.
+
 - Include the macOS 14 full-access purpose string when requesting Reminders permission.
+- Reject blank reminder titles in `add` and `edit`, and report invalid edits before requesting Reminders access.
 - Keep the full Homebrew command and Copy button visible on narrow docs pages.
+
+First-time permission prompts on a fresh Mac were not tested.
 
 ## 0.4.1 - 2026-12-21
 
