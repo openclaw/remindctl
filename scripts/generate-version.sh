@@ -31,8 +31,8 @@ cat > "$PLIST_OUTPUT" <<PLIST
   <string>${MARKETING_VERSION}</string>
   <key>CFBundleVersion</key>
   <string>${MARKETING_VERSION}</string>
-  <key>NSRemindersUsageDescription</key>
-  <string>Manage your reminders from the terminal.</string>
+  <key>NSRemindersFullAccessUsageDescription</key>
+  <string>Read and update your reminders and lists from the terminal.</string>
 </dict>
 </plist>
 PLIST

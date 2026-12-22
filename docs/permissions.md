@@ -39,6 +39,8 @@ remindctl status
 
 When running over SSH, grant access on the Mac that actually runs `remindctl`.
 
+The CLI requests full access through EventKit because reading reminders requires it. Its embedded `NSRemindersFullAccessUsageDescription` explains this request on macOS 14 and later.
+
 ## Signed binary upgrades
 
 Observed development grants are attributed to the host terminal application (Terminal or Ghostty), not to the `remindctl` executable. The official binary keeps the identifier `com.steipete.remindctl`, but identifier continuity alone does not prove that macOS will preserve Reminders access while the signing Team changes to OpenClaw Foundation.

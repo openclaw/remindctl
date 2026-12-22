@@ -45,6 +45,8 @@ remindctl add "Check mailbox" --location "1 Apple Park Way, Cupertino, CA"
 remindctl add "Synthetic geofence" --latitude 12.5 --longitude=-34.25 --location "Synthetic label"
 ```
 
+Supply a title as an argument or with `--title`. Both `add` and `edit` reject empty and whitespace-only titles. A title that contains text keeps its original spacing when passed on the command line.
+
 Useful `add` options:
 
 - `--list <name>` chooses the target list.
@@ -74,6 +76,8 @@ remindctl edit 4A83 --list Office
 remindctl edit 4A83 --list-id 7A12
 remindctl edit 4A83 --no-repeat
 ```
+
+`edit` checks the requested changes before asking for Reminders access or looking up the reminder. Supply at least one change. Use `--notes ""` to clear your notes.
 
 Moving a reminder with `--list` or `--list-id` can fail when the source or destination list is shared. If EventKit rejects the move with `com.apple.reminderkit error -3002`, move the reminder in Reminders.app, then retry any other edits. The command does not fall back to copying and deleting the reminder, since public EventKit cannot preserve all Reminders.app metadata.
 

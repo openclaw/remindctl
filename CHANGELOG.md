@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Reject blank reminder titles in `add` and `edit`, and report invalid edits before requesting Reminders access.
+- Include the macOS 14 full-access purpose string when requesting Reminders permission.
+- Keep the full Homebrew command and Copy button visible on narrow docs pages.
+
 ## 0.4.1 - 2026-12-21
 
 **Highlights:** An empty list name or ID now stops the command before it can read or write the wrong list. Documentation builds include a Node.js security fix.

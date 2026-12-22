@@ -56,61 +56,64 @@ enum EditCommand {
         "remindctl edit 4A83 --clear-url",
       ]
     ) { values, runtime in
-      let targetList = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
+      let update = try parseUpdate(values)
       let store = RemindersStore()
       let reminder = try await store.resolveInput(values.argument(0))
-      let title = values.option("title")
-      let notes = values.option("notes")
-      let urlUpdate = try parsedURLUpdate(urlValue: values.option("url"), clearURL: values.flag("clearUrl"))
-
-      let dateUpdates = try parsedDateUpdates(
-        dueValue: values.option("due"),
-        clearDue: values.flag("clearDue"),
-        alarmValue: values.option("alarm"),
-        clearAlarm: values.flag("clearAlarm")
-      )
-
-      var recurrenceUpdate: RecurrenceRule??
-      if let repeatValue = values.option("repeat") {
-        recurrenceUpdate = try CommandHelpers.parseRecurrence(repeatValue)
-      }
-      if values.flag("noRepeat") {
-        if recurrenceUpdate != nil {
-          throw RemindCoreError.operationFailed("Use either --repeat or --no-repeat, not both")
-        }
-        recurrenceUpdate = .some(nil)
-      }
-
-      let priority = try values.option("priority").map(CommandHelpers.parsePriority)
-      let completeFlag = values.flag("complete")
-      let incompleteFlag = values.flag("incomplete")
-      if completeFlag && incompleteFlag {
-        throw RemindCoreError.operationFailed("Use either --complete or --incomplete, not both")
-      }
-      let isCompleted: Bool? = completeFlag ? true : (incompleteFlag ? false : nil)
-
-      let hasChanges =
-        title != nil || targetList != nil || notes != nil || urlUpdate != nil || dateUpdates.dueDate != nil
-        || dateUpdates.alarmDate != nil || priority != nil || recurrenceUpdate != nil || isCompleted != nil
-      if !hasChanges {
-        throw RemindCoreError.operationFailed("No changes specified")
-      }
-
-      let update = ReminderUpdate(
-        title: title,
-        notes: notes,
-        url: urlUpdate,
-        dueDate: dateUpdates.dueDate,
-        alarmDate: dateUpdates.alarmDate,
-        recurrenceRule: recurrenceUpdate,
-        priority: priority,
-        listTarget: targetList,
-        isCompleted: isCompleted
-      )
-
       let updated = try await store.updateReminder(id: reminder.id, update: update)
       OutputRenderer.printReminder(updated, format: runtime.outputFormat)
     }
+  }
+
+  static func parseUpdate(_ values: ParsedValues) throws -> ReminderUpdate {
+    let targetList = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
+    let title = try values.option("title").map(CommandHelpers.parseTitle)
+    let notes = values.option("notes")
+    let urlUpdate = try parsedURLUpdate(urlValue: values.option("url"), clearURL: values.flag("clearUrl"))
+
+    let dateUpdates = try parsedDateUpdates(
+      dueValue: values.option("due"),
+      clearDue: values.flag("clearDue"),
+      alarmValue: values.option("alarm"),
+      clearAlarm: values.flag("clearAlarm")
+    )
+
+    var recurrenceUpdate: RecurrenceRule??
+    if let repeatValue = values.option("repeat") {
+      recurrenceUpdate = try CommandHelpers.parseRecurrence(repeatValue)
+    }
+    if values.flag("noRepeat") {
+      if recurrenceUpdate != nil {
+        throw RemindCoreError.operationFailed("Use either --repeat or --no-repeat, not both")
+      }
+      recurrenceUpdate = .some(nil)
+    }
+
+    let priority = try values.option("priority").map(CommandHelpers.parsePriority)
+    let completeFlag = values.flag("complete")
+    let incompleteFlag = values.flag("incomplete")
+    if completeFlag && incompleteFlag {
+      throw RemindCoreError.operationFailed("Use either --complete or --incomplete, not both")
+    }
+    let isCompleted: Bool? = completeFlag ? true : (incompleteFlag ? false : nil)
+
+    let hasChanges =
+      title != nil || targetList != nil || notes != nil || urlUpdate != nil || dateUpdates.dueDate != nil
+      || dateUpdates.alarmDate != nil || priority != nil || recurrenceUpdate != nil || isCompleted != nil
+    if !hasChanges {
+      throw RemindCoreError.operationFailed("No changes specified")
+    }
+
+    return ReminderUpdate(
+      title: title,
+      notes: notes,
+      url: urlUpdate,
+      dueDate: dateUpdates.dueDate,
+      alarmDate: dateUpdates.alarmDate,
+      recurrenceRule: recurrenceUpdate,
+      priority: priority,
+      listTarget: targetList,
+      isCompleted: isCompleted
+    )
   }
 
   static func parsedURLUpdate(urlValue: String?, clearURL: Bool) throws -> URL?? {

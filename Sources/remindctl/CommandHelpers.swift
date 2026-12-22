@@ -2,6 +2,13 @@ import Foundation
 import RemindCore
 
 enum CommandHelpers {
+  static func parseTitle(_ value: String?) throws -> String {
+    guard let value, !value.allSatisfy(\.isWhitespace) else {
+      throw RemindCoreError.operationFailed("Missing title.")
+    }
+    return value
+  }
+
   static func parsePriority(_ value: String) throws -> ReminderPriority {
     switch value.lowercased() {
     case "none":

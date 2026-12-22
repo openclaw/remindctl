@@ -79,18 +79,15 @@ enum AddCommand {
         throw RemindCoreError.operationFailed("Provide title either as argument or via --title")
       }
 
-      var title = titleOption ?? titleArg
-      if title == nil {
+      var titleInput = titleOption ?? titleArg
+      if titleInput == nil {
         if runtime.noInput || !Console.isTTY {
           throw RemindCoreError.operationFailed("Missing title. Provide it as an argument or via --title.")
         }
-        title = Console.readLine(prompt: "Title:")?.trimmingCharacters(in: .whitespacesAndNewlines)
-        if title?.isEmpty == true { title = nil }
+        titleInput = Console.readLine(prompt: "Title:")?.trimmingCharacters(in: .whitespacesAndNewlines)
       }
 
-      guard let title else {
-        throw RemindCoreError.operationFailed("Missing title.")
-      }
+      let title = try CommandHelpers.parseTitle(titleInput)
 
       let explicitTarget = try CommandHelpers.listTarget(name: values.option("list"), id: values.option("listID"))
       let notes = values.option("notes")
