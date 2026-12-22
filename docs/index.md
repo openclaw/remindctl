@@ -1,7 +1,7 @@
 ---
 title: Overview
 permalink: /
-description: "remindctl is a fast macOS CLI for Apple Reminders, built for terminals, scripts, and agents."
+description: "Read, add and finish your Apple reminders from the command line or a script on macOS. They keep syncing as usual."
 ---
 
 ## Try it

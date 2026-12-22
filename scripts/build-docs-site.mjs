@@ -11,7 +11,7 @@ const cname = readCname();
 const siteBase = cname ? `https://${cname}` : "";
 const productName = "remindctl";
 const productTagline = "Apple Reminders in your terminal";
-const productDescription = "A fast macOS CLI for Apple Reminders, built for terminals, scripts, and agents.";
+const productDescription = "Read, add and finish your reminders from the command line or a script on macOS. They keep syncing as usual.";
 const installCommand = "brew install steipete/tap/remindctl";
 
 const sections = [
@@ -52,6 +52,7 @@ for (const page of pages) {
 }
 
 fs.writeFileSync(path.join(outDir, "favicon.svg"), faviconSvg(), "utf8");
+fs.copyFileSync(path.join(docsDir, "social-card.png"), path.join(outDir, "social-card.png"));
 fs.writeFileSync(path.join(outDir, ".nojekyll"), "", "utf8");
 fs.writeFileSync(path.join(outDir, "llms.txt"), llmsTxt(), "utf8");
 if (cname) fs.writeFileSync(path.join(outDir, "CNAME"), cname, "utf8");
@@ -65,6 +66,14 @@ function layout({ page, html, prev, next, sectionName }) {
   const title = home ? `${productName} - ${productTagline}` : `${page.title} - ${productName}`;
   const description = page.frontmatter.description || (home ? productDescription : `${page.title} documentation for ${productName}.`);
   const canonicalUrl = canonical(page);
+  // Link previews need an absolute URL, so builds without a public address leave the picture out.
+  const socialImage = siteBase
+    ? `<meta property="og:image" content="${siteBase}/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${siteBase}/social-card.png">`
+    : '<meta name="twitter:card" content="summary">';
   const editUrl = `${repoEditBase}/${page.rel}`;
   return `<!doctype html>
 <html lang="en">
@@ -79,7 +88,7 @@ function layout({ page, html, prev, next, sectionName }) {
   <meta property="og:title" content="${escapeAttr(title)}">
   <meta property="og:description" content="${escapeAttr(description)}">
   <meta property="og:url" content="${escapeAttr(canonicalUrl)}">
-  <meta name="twitter:card" content="summary">
+  ${socialImage}
   <link rel="icon" href="${rootPrefix}favicon.svg" type="image/svg+xml">
   <script>${preThemeScript()}</script>
   <style>${css()}</style>
@@ -92,8 +101,8 @@ function layout({ page, html, prev, next, sectionName }) {
     <aside class="sidebar">
       <div class="sidebar-head">
         <a class="brand" href="${hrefTo("index.html", page.outRel)}" aria-label="${productName} docs home">
-          <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span><strong>${productName}</strong><small>Reminders CLI docs</small></span>
+          <span class="mark" aria-hidden="true">${faviconSvg()}</span>
+          <span><strong>${productName}</strong><small>Documentation</small></span>
         </a>
         ${themeToggleHtml()}
       </div>
@@ -113,7 +122,6 @@ function layout({ page, html, prev, next, sectionName }) {
 function homeHero() {
   return `<header class="home-hero">
     <div class="home-copy">
-      <p class="eyebrow">macOS - EventKit - One CLI</p>
       <h1>${productTagline}</h1>
       <p class="lede">${productDescription}</p>
       <div class="home-cta">
@@ -126,9 +134,9 @@ function homeHero() {
       <div class="card-bar"><span></span><span></span><span></span></div>
       <div class="time-rail" aria-hidden="true"><i></i><i></i><i></i></div>
       <ol>
-        <li><time>09:00</time><strong>Ship docs polish</strong><small>Work - due today</small></li>
-        <li><time>13:30</time><strong>Run e2e proof</strong><small>Terminal - JSON ready</small></li>
-        <li><time>17:00</time><strong>Review release notes</strong><small>Open - synced by iCloud</small></li>
+        <li><time>9:00 AM</time><strong>Water the plants</strong><small>Home</small></li>
+        <li><time>1:30 PM</time><strong>Call Ada about the launch</strong><small>Work, high priority</small></li>
+        <li><time>5:00 PM</time><strong>Pick up the cake</strong><small>Errands</small></li>
       </ol>
     </div>
   </header>`;
@@ -387,10 +395,9 @@ a{color:var(--accent);text-decoration:none;transition:color .12s}a:hover{text-de
 .sidebar-head{display:flex;align-items:center;gap:10px;margin-bottom:24px}
 .brand{display:flex;gap:11px;align-items:center;color:var(--ink);flex:1;min-width:0}.brand:hover{text-decoration:none}
 .brand strong{display:block;font-size:1.05rem;line-height:1.1;font-weight:650;letter-spacing:0;color:var(--ink)}.brand small{display:block;color:var(--muted);font-size:.74rem;margin-top:3px;font-weight:400}
-.brand .mark{position:relative;display:block;width:29px;height:29px;border-radius:8px;background:var(--ink);box-shadow:inset 0 -9px 0 rgba(255,255,255,.08);flex:0 0 auto}
-.brand .mark i{position:absolute;left:7px;right:7px;height:2px;border-radius:2px;background:var(--paper);opacity:.95}.brand .mark i:nth-child(1){top:9px}.brand .mark i:nth-child(2){top:15px}.brand .mark i:nth-child(3){top:21px;width:9px;right:auto}.brand .mark:after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--paper)}
+.brand .mark{display:block;width:32px;height:32px;flex:0 0 32px}.brand .mark svg{display:block}
 .theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer;padding:0;transition:border-color .15s,color .15s,background-color .15s,transform .12s}
-.theme-toggle:hover{border-color:var(--ink);color:var(--ink)}.theme-toggle:active{transform:scale(.94)}.theme-toggle svg{width:16px;height:16px;display:block}.theme-icon-sun{display:none}:root[data-theme="dark"] .theme-icon-sun{display:block}:root[data-theme="dark"] .theme-icon-moon{display:none}
+.theme-toggle:hover{border-color:var(--ink);color:var(--ink)}.theme-toggle:active{transform:scale(.94)}.theme-toggle svg{width:16px;height:16px;display:block}.theme-toggle .theme-icon-sun{display:none}:root[data-theme="dark"] .theme-toggle .theme-icon-sun{display:block}:root[data-theme="dark"] .theme-toggle .theme-icon-moon{display:none}
 .search{display:block;margin:0 0 22px}.search span,nav h2,.eyebrow{display:block;color:var(--muted);font-size:.68rem;font-weight:650;text-transform:uppercase;letter-spacing:0;margin:0 0 7px}
 .search input{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 12px;font:inherit;font-size:.9rem;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s,background-color .18s}.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 nav section{margin:0 0 18px}.nav-link{display:block;color:var(--text);border-radius:6px;padding:5px 10px;margin:1px 0;font-size:.9rem;line-height:1.4;transition:background .12s,color .12s}.nav-link:hover{background:var(--line-soft);color:var(--ink);text-decoration:none}.nav-link.active{background:var(--accent-soft);color:var(--accent);font-weight:650}
@@ -412,7 +419,7 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:32px clamp(20px,4.5vw,56p
 .page-nav{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);margin-top:44px;padding-top:20px}.page-nav a{display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--text);background:var(--paper);transition:border-color .15s,transform .15s,box-shadow .15s}.page-nav a:hover{text-decoration:none;border-color:var(--accent);color:var(--ink)}.page-nav small{display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;font-weight:650}.page-nav span{display:block;color:var(--ink);font-weight:650}.page-nav .next{text-align:right;grid-column:2}
 .nav-toggle{display:none;position:fixed;top:14px;right:14px;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:20;width:40px;height:40px;border-radius:9px;background:var(--paper);border:1px solid var(--line);color:var(--ink);cursor:pointer;padding:10px 9px;flex-direction:column;align-items:stretch;justify-content:space-between;box-shadow:var(--shadow-card)}.nav-toggle span{display:block;width:100%;height:2px;background:currentColor;border-radius:2px;transition:transform .2s,opacity .2s}.nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}.nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}.nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 @media(max-width:1220px){.home-hero{grid-template-columns:minmax(0,1fr);gap:22px}.reminder-card{max-width:540px}.home-hero h1{font-size:2.7rem}}
-@media(max-width:860px){.shell{display:block}.sidebar{position:fixed;inset:0 30% 0 0;max-width:320px;z-index:15;transform:translateX(-100%);transition:transform .25s ease,background-color .18s,border-color .18s;box-shadow:0 18px 40px rgba(0,0,0,.18);pointer-events:none}.sidebar.open{transform:translateX(0);pointer-events:auto}.nav-toggle{display:flex}main{padding:64px 18px 56px}.hero{display:block}.hero h1{font-size:1.9rem}.hero-meta{margin-top:14px}.home-hero{padding-top:8px}.home-hero h1{font-size:2.35rem}.doc h1{font-size:2rem}.anchor{display:none}}
+@media(max-width:860px){.shell{display:block}.sidebar{position:fixed;inset:0 30% 0 0;max-width:320px;z-index:15;transform:translateX(-100%);transition:transform .25s ease,background-color .18s,border-color .18s;pointer-events:none}.sidebar.open{transform:translateX(0);pointer-events:auto;box-shadow:0 18px 40px rgba(0,0,0,.18)}.nav-toggle{display:flex}main{padding:64px 18px 56px}.hero{display:block}.hero h1{font-size:1.9rem}.hero-meta{margin-top:14px}.home-hero{padding-top:8px}.home-hero h1{font-size:2.35rem}.doc h1{font-size:2rem}.anchor{display:none}}
 @media(max-width:520px){main{padding:60px 14px 48px}.home-hero h1{font-size:2.15rem}.home-install{display:flex;width:100%}.reminder-card{padding:16px 14px}.doc pre{margin-left:-14px;margin-right:-14px;border-radius:0;border-left:0;border-right:0}.page-nav{grid-template-columns:1fr}.page-nav .next{grid-column:1;text-align:left}}
 `;
 }

@@ -1,12 +1,11 @@
-# remindctl
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-banner-dark.png">
+  <img src="docs/assets/readme-banner-light.png" alt="remindctl: Apple Reminders in your terminal. A reminders list, and remindctl today and remindctl complete ticking off the last item.">
+</picture>
 
-![remindctl banner](docs/assets/readme-banner.jpg)
+**remindctl** reads and updates the same reminders you see in Reminders.app, from the terminal or a script on macOS. It uses Apple's public EventKit APIs, so everything keeps syncing the usual way.
 
-Fast command-line access to Apple Reminders on macOS.
-
-`remindctl` is for scripts, agents, and terminal workflows that need to read and update the same reminders you see in Reminders.app. It uses Apple's public EventKit APIs, so reminders keep syncing through the normal system/iCloud path.
-
-Docs: https://remindctl.sh
+[Install](#install) · [Quick start](#quick-start) · [Commands](#commands) · [Documentation](https://remindctl.sh) · [Changelog](CHANGELOG.md)
 
 ## Install
 

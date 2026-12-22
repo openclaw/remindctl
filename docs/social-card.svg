@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="remindctl: Apple Reminders in your terminal">
+<rect width="1200" height="630" fill="#f3f6f5"/>
+<g transform="translate(64 60) scale(1.875)"><rect width="64" height="64" rx="14" fill="#111827"/><rect x="15" y="12" width="34" height="40" rx="8" fill="#f8fafc"/><path d="M22 10v8M42 10v8" stroke="#14b8a6" stroke-width="5" stroke-linecap="round"/><path d="M23 30h18M23 39h12" stroke="#111827" stroke-width="4" stroke-linecap="round"/><path d="M39 42l4 4 8-11" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="216" y="150" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="100" font-weight="700" letter-spacing="-4" fill="#111827">remindctl</text>
+<text x="66" y="244" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-.6" fill="#111827">Apple Reminders in your terminal</text>
+<text x="1136" y="244" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="25" fill="#5f6b7a">remindctl.sh</text>
+<rect x="64" y="288" width="1072" height="278" rx="18" fill="#101827"/>
+<text x="98" y="342" font-family="Menlo, 'SF Mono', monospace" font-size="23" xml:space="preserve"><tspan fill="#7c8798">$ </tspan><tspan fill="#5eead4" font-weight="700">remindctl</tspan><tspan fill="#f5f7fb"> today</tspan></text>
+<text x="98" y="386" font-family="Menlo, 'SF Mono', monospace" font-size="22" fill="#cdd5e0" xml:space="preserve">[1] [ ] Water the plants [Home] — Dec 22, 2026 at 9:00 AM</text>
+<text x="98" y="426" font-family="Menlo, 'SF Mono', monospace" font-size="22" fill="#cdd5e0" xml:space="preserve">[2] [ ] Pick up the cake [Errands] — Dec 22, 2026 at 5:00 PM</text>
+<text x="98" y="484" font-family="Menlo, 'SF Mono', monospace" font-size="23" xml:space="preserve"><tspan fill="#7c8798">$ </tspan><tspan fill="#5eead4" font-weight="700">remindctl</tspan><tspan fill="#f5f7fb"> complete 2</tspan></text>
+<text x="98" y="527" font-family="Menlo, 'SF Mono', monospace" font-size="22" fill="#fbbf24" xml:space="preserve">✓ Pick up the cake [Errands] — Dec 22, 2026 at 5:00 PM</text>
+</svg>
