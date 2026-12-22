@@ -66,7 +66,14 @@ function layout({ page, html, prev, next, sectionName }) {
   const title = home ? `${productName} - ${productTagline}` : `${page.title} - ${productName}`;
   const description = page.frontmatter.description || (home ? productDescription : `${page.title} documentation for ${productName}.`);
   const canonicalUrl = canonical(page);
-  const socialImage = `${siteBase || "."}/social-card.png`;
+  // Link previews need an absolute URL, so builds without a public address leave the picture out.
+  const socialImage = siteBase
+    ? `<meta property="og:image" content="${siteBase}/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${siteBase}/social-card.png">`
+    : '<meta name="twitter:card" content="summary">';
   const editUrl = `${repoEditBase}/${page.rel}`;
   return `<!doctype html>
 <html lang="en">
@@ -81,11 +88,7 @@ function layout({ page, html, prev, next, sectionName }) {
   <meta property="og:title" content="${escapeAttr(title)}">
   <meta property="og:description" content="${escapeAttr(description)}">
   <meta property="og:url" content="${escapeAttr(canonicalUrl)}">
-  <meta property="og:image" content="${escapeAttr(socialImage)}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="${escapeAttr(socialImage)}">
+  ${socialImage}
   <link rel="icon" href="${rootPrefix}favicon.svg" type="image/svg+xml">
   <script>${preThemeScript()}</script>
   <style>${css()}</style>
