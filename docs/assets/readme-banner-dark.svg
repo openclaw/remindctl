@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="444" viewBox="0 0 1280 444" role="img" aria-label="remindctl: Apple Reminders in your terminal">
+<rect width="1280" height="444" rx="20" fill="#0d1117"/>
+<g transform="translate(48 40) scale(1.3125)"><rect width="64" height="64" rx="14" fill="#111827"/><rect x="15" y="12" width="34" height="40" rx="8" fill="#f8fafc"/><path d="M22 10v8M42 10v8" stroke="#14b8a6" stroke-width="5" stroke-linecap="round"/><path d="M23 30h18M23 39h12" stroke="#111827" stroke-width="4" stroke-linecap="round"/><path d="M39 42l4 4 8-11" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="154" y="103" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-2.5" fill="#f5f7fb">remindctl</text>
+<text x="1232" y="78" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="-.3" fill="#f5f7fb">Apple Reminders in your terminal</text>
+<text x="1232" y="110" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="19" fill="#98a2b1">Add, find and finish them. They sync as usual</text>
+<rect x="48" y="164" width="350" height="240" rx="16" fill="#1b212b" stroke="#2f3643"/>
+<text x="72" y="206" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#5eead4">Today</text>
+<circle cx="84" cy="255" r="10.5" fill="none" stroke="#0f9f8f" stroke-width="2"/>
+<text x="110" y="253" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17.5" fill="#f0f3f8">Water the plants</text>
+<text x="110" y="273" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#8d96a4">9:00 AM · Home</text>
+<path d="M108 285h266" stroke="#2f3643"/>
+<circle cx="84" cy="312" r="10.5" fill="none" stroke="#e0457b" stroke-width="2"/>
+<text x="110" y="310" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17.5" fill="#f0f3f8">Call Ada about the launch</text>
+<text x="110" y="330" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#8d96a4">1:30 PM · Work</text>
+<path d="M108 342h266" stroke="#2f3643"/>
+<circle cx="84" cy="369" r="11.5" fill="#e8930c"/><path d="M79 369.5l3.6 3.8 6.6-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="367" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="17.5" fill="#8d96a4" text-decoration="line-through">Pick up the cake</text>
+<text x="110" y="387" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13.5" fill="#8d96a4">5:00 PM · Errands</text>
+<rect x="424" y="164" width="808" height="240" rx="14" fill="#05080d" stroke="#2a303a"/>
+<text x="452" y="208" font-family="Menlo, 'SF Mono', monospace" font-size="16" xml:space="preserve"><tspan fill="#7c8798">$ </tspan><tspan fill="#5eead4" font-weight="700">remindctl</tspan><tspan fill="#f5f7fb"> today</tspan></text>
+<text x="452" y="240" font-family="Menlo, 'SF Mono', monospace" font-size="14.6" fill="#cdd5e0" xml:space="preserve">[1] [ ] Water the plants [Home] — Dec 22, 2026 at 9:00 AM</text>
+<text x="452" y="267" font-family="Menlo, 'SF Mono', monospace" font-size="14.6" fill="#cdd5e0" xml:space="preserve">[2] [ ] Call Ada about the launch [Work] — Dec 22, 2026 at 1:30 PM priority=high</text>
+<text x="452" y="294" font-family="Menlo, 'SF Mono', monospace" font-size="14.6" fill="#cdd5e0" xml:space="preserve">[3] [ ] Pick up the cake [Errands] — Dec 22, 2026 at 5:00 PM</text>
+<text x="452" y="341" font-family="Menlo, 'SF Mono', monospace" font-size="16" xml:space="preserve"><tspan fill="#7c8798">$ </tspan><tspan fill="#5eead4" font-weight="700">remindctl</tspan><tspan fill="#f5f7fb"> complete 3</tspan></text>
+<text x="452" y="372" font-family="Menlo, 'SF Mono', monospace" font-size="14.6" fill="#fbbf24" xml:space="preserve">✓ Pick up the cake [Errands] — Dec 22, 2026 at 5:00 PM</text>
+</svg>
