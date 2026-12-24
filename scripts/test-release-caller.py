@@ -20,7 +20,7 @@ VERSION = WORKFLOW['true']['workflow_dispatch']['inputs']['version']['default']
 
 class ReleaseCallerTests(unittest.TestCase):
     def test_shared_boundary(self):
-        self.assertEqual(CALLER['uses'], 'openclaw/release-workflows/.github/workflows/release-swift-cli.yml@v1')
+        self.assertRegex(CALLER['uses'], r'^openclaw/release-workflows/\.github/workflows/release-swift-cli\.yml@[0-9a-f]{40}$')
         for name in ['include-helper', 'include-linux', 'require-resource-bundles']:
             self.assertIs(CALLER['with'][name], False)
         self.assertIs(CALLER['with']['require-signed-tag'], True)
