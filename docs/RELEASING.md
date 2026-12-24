@@ -2,7 +2,7 @@
 
 `.github/workflows/release.yml` owns official releases. It builds the universal macOS CLI, signs with **OpenClaw Foundation (FWJYW4S8P8)**, notarizes the exact ZIP, verifies the retained assets on fresh runners, and then publishes GitHub Releases. Local scripts do not publish or sign official releases.
 
-The thin caller uses `openclaw/release-workflows/.github/workflows/release-swift-cli.yml@v1` (1.11.6 or newer), with the helper dylib, Linux archive, and resource-bundle requirement disabled. The shared archetype owns source freezing, signing, notarization, independent verification, and publication; this repository supplies only metadata validation and a universal-build adapter. There is no npm package or Sparkle feed.
+The thin caller uses `openclaw/release-workflows/.github/workflows/release-swift-cli.yml@e8219d04aef4d5ce2257d8adb1625da9b6de3339` (1.11.6 or newer), with the helper dylib, Linux archive, and resource-bundle requirement disabled. The shared archetype owns source freezing, signing, notarization, independent verification, and publication; this repository supplies only metadata validation and a universal-build adapter. There is no npm package or Sparkle feed.
 
 ## Prepare a release
 
