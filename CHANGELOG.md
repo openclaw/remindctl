@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Wait seven days before Dependabot proposes routine Swift or GitHub Actions updates.
+
 ## 0.4.2 - 2026-12-22
 
 **Highlights:** The binary now includes the text explaining why remindctl needs full Reminders access on macOS 14 and later. Invalid edits and blank titles are rejected before remindctl reads reminders or asks for access.
