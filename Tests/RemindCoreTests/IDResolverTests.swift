@@ -116,6 +116,35 @@ struct IDResolverTests {
     #expect(resolved.first?.title == "First")
   }
 
+  @Test("Ambiguous prefixes show every match in display order")
+  func ambiguousPrefixOrder() {
+    let due = Date(timeIntervalSince1970: 1_700_000_000)
+    func item(_ id: String, _ title: String, dueDate: Date? = nil) -> ReminderItem {
+      ReminderItem(
+        id: id,
+        title: title,
+        notes: nil,
+        isCompleted: false,
+        completionDate: nil,
+        priority: .none,
+        dueDate: dueDate,
+        listID: "synthetic",
+        listName: "Synthetic"
+      )
+    }
+    let reminders = [
+      item("ABCD-0", "First"),
+      item("abcd-1", "Second", dueDate: due),
+      item("other", "Other", dueDate: due),
+      item("abcd-3", "First", dueDate: due),
+      item("abcd-2", "First", dueDate: due),
+    ]
+    let matches = ["abcd-2", "abcd-3", "abcd-1", "ABCD-0"]
+    #expect(throws: RemindCoreError.ambiguousIdentifier("AbCd", matches: matches)) {
+      _ = try IDResolver.resolve(["1", " AbCd "], from: reminders, numericFrom: [reminders[2]])
+    }
+  }
+
   @Test("Resolve an out-of-range numeric token as an ID prefix")
   func resolveNumericPrefix() throws {
     let reminder = ReminderItem(
@@ -134,7 +163,7 @@ struct IDResolverTests {
     #expect(resolved.map(\.id) == [reminder.id])
   }
 
-  @Test("Keep valid numeric index precedence over an ID prefix")
+  @Test("Prefer a numeric index over an ID prefix only when in range of the filtered list")
   func validIndexPrecedesNumericPrefix() throws {
     let reminders = [
       ReminderItem(
@@ -163,6 +192,9 @@ struct IDResolverTests {
 
     let resolved = try IDResolver.resolve(["0001"], from: reminders, numericFrom: [reminders[1]])
     #expect(resolved.map(\.id) == [reminders[1].id])
+
+    let byPrefix = try IDResolver.resolve(["0001"], from: reminders, numericFrom: [])
+    #expect(byPrefix.map(\.id) == [reminders[0].id])
   }
 
   @Test("Reject short prefix")

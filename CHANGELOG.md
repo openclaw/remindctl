@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Skip sorting reminders for unique ID prefixes. Numeric indexes and ambiguous matches keep their display order.
 - Wait seven days before Dependabot proposes routine Swift or GitHub Actions updates.
 
 ## 0.4.2 - 2026-12-22
