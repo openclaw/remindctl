@@ -8,8 +8,9 @@ public enum IDResolver {
     from reminders: [ReminderItem],
     numericFrom numericReminders: [ReminderItem]? = nil
   ) throws -> [ReminderItem] {
-    let sorted = ReminderFiltering.sort(reminders)
-    let numericSorted = numericReminders.map(ReminderFiltering.sort) ?? sorted
+    // Unique ID prefixes need no display order. Only sort the list an index refers to.
+    let numericItems = numericReminders ?? reminders
+    lazy var numericSorted = ReminderFiltering.sort(numericItems)
     var resolved: [ReminderItem] = []
     var seen: Set<String> = []
     func appendUnique(_ item: ReminderItem) {
@@ -20,7 +21,7 @@ public enum IDResolver {
     for input in inputs {
       let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
       let numericIndex = Int(trimmed)
-      if let index = numericIndex, index > 0, index <= numericSorted.count {
+      if let index = numericIndex, index > 0, index <= numericItems.count {
         appendUnique(numericSorted[index - 1])
         continue
       }
@@ -30,15 +31,20 @@ public enum IDResolver {
       }
 
       let prefix = trimmed.lowercased()
-      let matches = sorted.filter { $0.id.lowercased().hasPrefix(prefix) }
-      guard let match = matches.first else {
+      func matchesPrefix(_ item: ReminderItem) -> Bool {
+        item.id.lowercased().hasPrefix(prefix)
+      }
+      var matches = reminders.lazy.filter(matchesPrefix).makeIterator()
+      guard let match = matches.next() else {
         if numericIndex != nil {
           throw RemindCoreError.invalidIdentifier(trimmed)
         }
         throw RemindCoreError.reminderNotFound(trimmed)
       }
-      if matches.count > 1 {
-        throw RemindCoreError.ambiguousIdentifier(trimmed, matches: matches.map { $0.id })
+      if matches.next() != nil {
+        let sorted = numericReminders == nil ? numericSorted : ReminderFiltering.sort(reminders)
+        let ids = sorted.compactMap { matchesPrefix($0) ? $0.id : nil }
+        throw RemindCoreError.ambiguousIdentifier(trimmed, matches: ids)
       }
       appendUnique(match)
     }
