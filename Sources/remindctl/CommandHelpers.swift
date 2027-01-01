@@ -124,6 +124,9 @@ extension RemindersStore {
   func resolveInputs(_ inputs: [String]) async throws -> [ReminderItem] {
     guard !inputs.isEmpty else { throw ParsedValuesError.missingArgument("ids") }
     try await requestAccess()
+    if let direct = try reminders(withFullIDs: inputs) {
+      return try IDResolver.resolve(inputs, from: direct)
+    }
     let all = try await reminders()
     return try IDResolver.resolve(inputs, from: all, numericFrom: ReminderFiltering.apply(all, filter: .today))
   }

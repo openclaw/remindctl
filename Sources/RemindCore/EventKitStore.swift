@@ -70,6 +70,20 @@ public actor RemindersStore {
     try await fetchReminders(in: try calendars(matching: target))
   }
 
+  /// Returns nil if any input requires resolving against the full list.
+  public func reminders(withFullIDs inputs: [String]) throws -> [ReminderItem]? {
+    guard let ids = IDResolver.fullIDs(inputs) else { return nil }
+    var items: [ReminderItem] = []
+    // Fetch each ID once because the resolver treats duplicate candidates as ambiguous matches.
+    var seen: Set<String> = []
+    for id in ids where seen.insert(id).inserted {
+      // Fall back on a lookup miss to preserve the original error message, but propagate conversion errors.
+      guard let reminder = try? reminder(withID: id), reminder.calendar != nil else { return nil }
+      items.append(try item(from: reminder))
+    }
+    return items
+  }
+
   public func createList(name: String) async throws -> ReminderList {
     let list = EKCalendar(for: .reminder, eventStore: eventStore)
     list.title = name
