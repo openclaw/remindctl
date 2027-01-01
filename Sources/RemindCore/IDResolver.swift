@@ -3,6 +3,18 @@ import Foundation
 public enum IDResolver {
   public static let minimumPrefixLength = 4
 
+  /// Returns canonical UUIDs in input order, or nil if the request needs the full list.
+  public static func fullIDs(_ inputs: [String]) -> [String]? {
+    guard !inputs.isEmpty else { return nil }
+    var ids: [String] = []
+    for input in inputs {
+      let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard let uuid = UUID(uuidString: trimmed) else { return nil }
+      ids.append(uuid.uuidString)
+    }
+    return ids
+  }
+
   public static func resolve(
     _ inputs: [String],
     from reminders: [ReminderItem],

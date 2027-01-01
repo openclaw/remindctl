@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Look up reminders by full ID without fetching the entire list.
 - Skip sorting reminders for unique ID prefixes. Numeric indexes and ambiguous matches keep their display order.
 - Wait seven days before Dependabot proposes routine Swift or GitHub Actions updates.
 

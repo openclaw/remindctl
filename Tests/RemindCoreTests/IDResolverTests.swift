@@ -32,6 +32,46 @@ struct IDResolverTests {
     ]
   }
 
+  @Test("Full IDs are normalized in input order")
+  func fullIDsNormalize() {
+    let first = "ABCD1234-6C5B-4C39-9F4E-1F2A3B4C5D6E"
+    let second = "13132615-1111-4222-8333-444455556666"
+    #expect(IDResolver.fullIDs([" \(first.lowercased())\n", second, first]) == [first, second, first])
+  }
+
+  @Test(
+    "Empty or partial ID requests need the full list",
+    arguments: [
+      [],
+      [""],
+      ["1"],
+      ["ABCD"],
+      ["ABCD1234-6C5B-4C39-9F4E-1F2A3B4C5D6Z"],
+      ["ABCD1234-6C5B-4C39-9F4E-1F2A3B4C5D6E", "ABCD"],
+      ["ABCD1234-6C5B-4C39-9F4E-1F2A3B4C5D6E", "2"],
+    ])
+  func partialIDsNeedFullList(_ inputs: [String]) {
+    #expect(IDResolver.fullIDs(inputs) == nil)
+  }
+
+  @Test("Repeated full IDs resolve to one reminder")
+  func repeatedFullIDsResolveOnce() throws {
+    let id = "ABCD1234-6C5B-4C39-9F4E-1F2A3B4C5D6E"
+    let reminder = ReminderItem(
+      id: id,
+      title: "First",
+      notes: nil,
+      isCompleted: false,
+      completionDate: nil,
+      priority: .none,
+      dueDate: nil,
+      listID: "list1",
+      listName: "Work"
+    )
+    let resolved = try IDResolver.resolve([id, " \(id.lowercased()) "], from: [reminder])
+    #expect(resolved.map(\.id) == [id])
+  }
+
   @Test("Resolve by index")
   func resolveIndex() throws {
     let resolved = try IDResolver.resolve(["1"], from: sampleReminders())
