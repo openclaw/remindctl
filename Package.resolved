@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/steipete/Commander.git",
       "state" : {
-        "revision" : "e8572b84fae01c250d2d54396825a1adf052cb51",
-        "version" : "0.3.1"
+        "revision" : "7da79f8f62735eb06d60315e59494624913a83a9",
+        "version" : "0.5.0"
       }
     }
   ],
